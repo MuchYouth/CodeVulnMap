@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Trace Source Viewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script id="sim-data" type="application/json">__SIM_WEB_DATA__</script>
+  <div id="bootError" class="boot-error" hidden></div>
+  <nav class="top-nav">
+    <button id="traceTab" class="nav-tab active" type="button">Trace Match</button>
+    <button id="overviewTab" class="nav-tab" type="button">Overview</button>
+    <span class="nav-note">Target code와 RAG DB 검색 결과의 raw metric 및 embedding window 근거를 봅니다.</span>
+  </nav>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>RAG Trace Viewer</h1>
+      <p>원본 소스 위에서 검색된 trace 흐름과 embedding 유사도 근거를 함께 봅니다.</p>
+    </div>
+    <label class="field">
+      <span>Target trace/code</span>
+      <select id="querySelect"></select>
+    </label>
+    <label class="field">
+      <span>RAG DB 검색 결과</span>
+      <select id="rankSelect"></select>
+    </label>
+    <section class="panel verdict-panel">
+      <h2>Retrieval Verdict</h2>
+      <div id="verdictSummary" class="verdict-summary"></div>
+    </section>
+    <section class="panel">
+      <h2>검색 결과</h2>
+      <dl id="metaList"></dl>
+    </section>
+    <section class="panel">
+      <h2>검색 결과의 trace 흐름</h2>
+      <div id="timeline" class="timeline"></div>
+    </section>
+    <section class="panel">
+      <h2>Embedding Evidence</h2>
+      <div id="matchList" class="match-list"></div>
+    </section>
+    <section class="panel">
+      <h2>Evidence Detail</h2>
+      <div id="evidenceDetail" class="evidence-detail"></div>
+    </section>
+    <section id="warningsPanel" class="panel warnings" hidden>
+      <h2>Warnings</h2>
+      <ul id="warningsList"></ul>
+    </section>
+  </aside>
+
+  <main id="tracePage" class="workspace page active">
+    <section class="query-pane">
+      <div class="section-title">
+        <h2>Target Query Code</h2>
+        <span id="queryMeta"></span>
+      </div>
+      <div id="queryCode" class="query-code code-viewer query-viewer"></div>
+    </section>
+
+    <section class="source-pane">
+      <div class="source-toolbar">
+        <div>
+          <h2>Retrieved Original Source</h2>
+          <p id="sourceHint">trace step을 클릭하면 해당 라인으로 이동합니다.</p>
+        </div>
+        <div id="fileTabs" class="file-tabs"></div>
+      </div>
+      <div class="source-body">
+        <div id="sourceViewer" class="source-viewer"></div>
+        <div id="sourceMinimap" class="source-minimap" aria-hidden="true"></div>
+      </div>
+    </section>
+    <svg id="matchConnector" class="match-connector" aria-hidden="true"></svg>
+  </main>
+
+  <main id="overviewPage" class="overview-page page">
+    <section class="overview-hero">
+      <div>
+        <h2>검색 품질 Overview</h2>
+        <p>전체 target code와 RAG DB 검색 결과에서 FAISS distance, embedding evidence score, source resolve 상태를 함께 봅니다.</p>
+      </div>
+      <div id="overviewStats" class="stats-grid"></div>
+    </section>
+    <section class="overview-filters">
+      <label class="field"><span>Label</span><select id="labelFilter"></select></label>
+      <label class="field"><span>Verdict</span><select id="verdictFilter"></select></label>
+      <label class="field"><span>Project</span><select id="projectFilter"></select></label>
+      <label class="field"><span>Bug type</span><select id="bugTypeFilter"></select></label>
+      <label class="field"><span>Resolved</span><select id="resolvedFilter"></select></label>
+      <label class="field"><span>Failure reason</span><select id="reasonFilter"></select></label>
+    </section>
+    <section class="overview-grid">
+      <article class="overview-card wide-card">
+        <h3>Best Rank by Query</h3>
+        <div id="bestRankSummary" class="best-rank-summary"></div>
+      </article>
+      <article class="overview-card wide-card">
+        <h3>Query-Rank Metric Table</h3>
+        <div id="queryRankTable" class="query-rank-table"></div>
+      </article>
+      <article class="overview-card">
+        <h3>Distance vs Embedding Evidence</h3>
+        <div id="scatterPlot" class="scatter-plot"></div>
+      </article>
+      <article class="overview-card">
+        <h3>Embedding Candidate Map</h3>
+        <div id="projectionMap" class="scatter-plot"></div>
+      </article>
+      <article class="overview-card">
+        <h3>Source Resolve Matrix</h3>
+        <div id="resolveMatrix" class="heatmap-chart"></div>
+      </article>
+      <article class="overview-card">
+        <h3>Failure Reasons</h3>
+        <div id="failureReasons" class="reason-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

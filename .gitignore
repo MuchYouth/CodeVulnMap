@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+dist/.cache/
+# Generated retrieval indexes
+/data/indexes/
